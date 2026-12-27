@@ -67,6 +67,7 @@ for ok in (lambda d: low(d, "name") == "left", lambda d: low(d, "model").endswit
     m = next((low(d, "mac") for d in ds if ok(d) and low(d, "model").startswith("yeelink.light.")), ""); print(m if re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", m) else "-")
 P
   )
+  local b; b=$(val BOTTOM_MAC | tr A-F a-f); [[ $b =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]] || b=-; MACS+=("$b")      # 하단 라이트 = 네 번째
   { declare -p IF PROFILE COUNTRY MACS | sed 's/^declare -[-a]* //'; } > "$CONF.tmp" && chmod 600 "$CONF.tmp" && mv "$CONF.tmp" "$CONF"; }
 install_(){
   conf || return 1; load; clean; sleep 1; install -o root -g root -m 755 "$(readlink -f "$0")" $BIN || return 1
@@ -92,7 +93,7 @@ WantedBy=sys-subsystem-net-devices-$IF.device
 U
   systemctl daemon-reload; systemctl enable lamp-ap; systemctl restart lamp-ap; echo "켜는 중..."
   local n=0; for _ in $(seq 30); do n=$(iw dev $IF station dump | grep -ciE "^Station ($(IFS="|"; echo "${MACS[*]}"))"); [ "$n" -ge 3 ] && break; sleep 3; done
-  systemctl is-active lamp-ap; echo "램프 $n/3"; [ "$n" -ge 3 ] || journalctl -u lamp-ap -n 15 --no-pager -o cat; }
+  systemctl is-active lamp-ap; echo "조명 $n/${#MACS[@]}"; [ "$n" -ge 3 ] || journalctl -u lamp-ap -n 15 --no-pager -o cat; }
 uninstall_(){ load; systemctl disable --now lamp-ap; clean; rm -f $BIN $UNIT $CONF; systemctl daemon-reload; nmcli dev set $IF managed yes; echo "제거했습니다"; }
 case "$1" in
   prep|post|clean) load; $1;;

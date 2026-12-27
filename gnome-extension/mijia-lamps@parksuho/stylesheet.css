@@ -44,4 +44,8 @@
 .mijia-error { color: #ff8f70; font-size: 9.5pt; }
 .mijia-time { color: #eeeeee; font-size: 14pt; }
 .mijia-scroll { max-height: 250px; }
+.mijia-halves { spacing: 8px; }
+.mijia-tile.half { padding: 0 0 0 7px; border-radius: 16px; }
+.mijia-power.half { width: 32px; height: 32px; border-radius: 16px; }
+.mijia-name.half { padding: 0; border-radius: 0 14px 14px 0; }
 .mijia-scroll .mijia-grid { padding-right: 12px; }

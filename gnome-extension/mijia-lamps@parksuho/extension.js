@@ -10,8 +10,9 @@ const { Slider } = imports.ui.slider;
 const Me = ExtensionUtils.getCurrentExtension();
 
 // ===== TUNE =====
-const TARGETS = [['all', '전체'], ['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']];
-const CT = { all: [2600, 6500], left: [2600, 5100], center: [2700, 6500], right: [2600, 5100] };
+const TARGETS = [['all', '전체'], ['left', '왼쪽'], ['center', '가운데 위'], ['bottom', '가운데 아래'], ['right', '오른쪽']];
+const HALF = { center: '위', bottom: '아래' };      // 가운데 칸을 나눠 쓰는 둘: 모니터 위 조명, 모니터 하단 라이트
+const CT = { all: [2600, 6500], left: [2600, 5100], center: [2700, 6500], right: [2600, 5100], bottom: [2700, 6500] };
 const DEFAULT_PRESETS = [   // 처음 한 번만 쓰인다. 그 뒤로는 ~/.config/mijia-lamps/presets.json
     { name: 'TV', icon: 'video-display-symbolic', all: { bright: 30, ct: 3000 } },
     { name: '손님', icon: 'sofa', all: { bright: 100, ct: 3705 } },
@@ -110,15 +111,16 @@ const Indicator = GObject.registerClass(class MijiaIndicator extends PanelMenu.B
         const cards = this._main = V('mijia-cards'); box.add_child(cards);
 
         const row = R('mijia-row'); row.layout_manager.homogeneous = true; cards.add_child(row);
-        this._tiles = {};
+        this._tiles = {}; const middle = V('mijia-halves');
         for (const [id, name] of TARGETS) {
-            const tile = V('mijia-tile');
-            const power = new St.Button({ style_class: 'mijia-power', can_focus: true, x_align: Clutter.ActorAlign.CENTER,
-                child: new St.Icon({ icon_name: 'system-shutdown-symbolic', icon_size: 22 }), accessible_name: `${name} 전원` });
+            const half = HALF[id], tile = half ? R('mijia-tile half', { y_expand: true }) : V('mijia-tile');
+            const power = new St.Button({ style_class: half ? 'mijia-power half' : 'mijia-power', can_focus: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER,
+                child: new St.Icon({ icon_name: 'system-shutdown-symbolic', icon_size: half ? 16 : 22 }), accessible_name: `${name} 전원` });
             power.connect('clicked', () => this._command(id, { on: !this._view(id).on }));
-            const label = new St.Button({ label: name, style_class: 'mijia-name', can_focus: true, x_expand: true });
+            const label = new St.Button({ label: half ?? name, style_class: half ? 'mijia-name half' : 'mijia-name', can_focus: true, x_expand: true, accessible_name: `${name} 선택` });
             label.connect('clicked', () => { this._target = id; this._hold = {}; this._refresh(); });
-            tile.add_child(power); tile.add_child(label); row.add_child(tile);
+            tile.add_child(power); tile.add_child(label);
+            if (half) { middle.add_child(tile); if (!middle.get_parent()) row.add_child(middle); } else row.add_child(tile);
             this._tiles[id] = { tile, power };
         }
 
@@ -366,7 +368,7 @@ const Indicator = GObject.registerClass(class MijiaIndicator extends PanelMenu.B
         }
         this._syncing = false;
         for (const { b, p } of this._presets) {
-            const ids = this._ids(this._target), hit = !this._editing && ids.length > 0 && ids.every(id => {
+            const ids = this._ids(this._target).filter(id => this._goal(p, id)), hit = !this._editing && ids.length > 0 && ids.every(id => {
                 const l = this._lamps[id], g = this._goal(p, id);
                 return l?.online && g && l.on === g.on && (!g.on || (l.bright === g.bright && Math.abs(l.ct - g.ct) < 30));
             });

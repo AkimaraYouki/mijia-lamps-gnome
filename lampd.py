@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """램프 데몬. 팝업(나중엔 리모컨도)과 유닉스 소켓으로 JSON 한 줄씩 주고받는다.
-받기: {"target":"all|left|center|right","set":{"on":true,"bright":50,"ct":4000}}  /  {"watch":true}
+받기: {"target":"all|left|center|right|bottom","set":{"on":true,"bright":50,"ct":4000}}  /  {"watch":true}
       {"settings":{"lock_off":true,"warm":true}} / {"timer":30} (분, 0 = 취소)
       {"schedule_add":{"time":"09:00","days":[0,1],"action":"on|off|preset:이름"}} / {"schedule_del":id} / {"schedule_on":[id,true]}
 보내기: {"lamps":{"left":{"online":true,"on":true,"bright":50,"ct":4000}, ...}, "settings":{...}, "timer":끝나는 시각, ...}"""
@@ -8,6 +8,7 @@ import json, os, re, shlex, socketserver, subprocess, sys, threading, time
 from pathlib import Path
 from lamp import Lamp, discover, positions
 from auto import Auto
+from bottom import BottomLight, CT_MIN, CT_MAX, MAC
 
 SOCK = Path(os.environ.get("LAMPD_SOCK") or Path(os.environ["XDG_RUNTIME_DIR"]) / "mijia-lamps.sock")
 PROP = {"on": (2, 1), "bright": (2, 2), "ct": (2, 3)}
@@ -22,10 +23,10 @@ clients, clock = {}, threading.Lock()      # {핸들러: 팝업이 열려 있는
 
 class Worker(threading.Thread):
     """램프마다 스레드 하나. 슬라이더를 빨리 움직이면 마지막 값만 보낸다."""
-    def __init__(self, pos, d):
+    def __init__(self, pos, lamp, did, ct_range):
         super().__init__(daemon=True)
-        self.pos, self.did, self.lamp = pos, str(d["did"]), Lamp(d["localip"], d["token"], d["model"], d["name"])
-        self.lo, self.hi = RANGE[d["model"]]
+        self.pos, self.lamp, self.did = pos, lamp, did
+        self.lo, self.hi = ct_range
         self.state = {"online": False, "on": False, "bright": 0, "ct": 0}
         self.pending, self.cv, self.wake = {}, threading.Condition(), False
     def post(self, new):
@@ -59,7 +60,9 @@ class Worker(threading.Thread):
             except (OSError, RuntimeError, ValueError) as e:
                 print(self.pos, "실패:", repr(e), flush=True)
                 self.update(online=False); self.lamp.did = None
-                try: self.lamp.ip = discover().get(self.did, self.lamp.ip)
+                try:
+                    if self.did: self.lamp.ip = discover().get(self.did, self.lamp.ip)
+                    else: self.lamp.locate()
                 except OSError: pass
                 nxt = time.monotonic() + (3 if any(clients.values()) else retry); retry = min(retry * 2, RETRY_MAX)
 
@@ -134,8 +137,9 @@ class Server(socketserver.ThreadingUnixStreamServer): daemon_threads = True
 if __name__ == "__main__":
     now = discover()                           # devices.json 의 IP 는 등록 때 것이라 먼저 지금 주소를 찾는다
     for pos, d in positions().items():
-        d["localip"] = now.get(str(d["did"]), d["localip"]); workers[pos] = Worker(pos, d)
+        workers[pos] = Worker(pos, Lamp(now.get(str(d["did"]), d["localip"]), d["token"], d["model"], d["name"]), str(d["did"]), RANGE[d["model"]])
     if not workers: sys.exit("devices.json 에 left / right / lamp22 램프가 없음 (README 의 설치 순서 참고)")
+    if MAC: workers["bottom"] = Worker("bottom", BottomLight(), None, (CT_MIN, CT_MAX))
     SOCK.unlink(missing_ok=True); os.umask(0o077)
     srv = Server(str(SOCK), H)
     auto = Auto(workers, CONF, broadcast)

@@ -1,8 +1,8 @@
 # Mijia Lamps GNOME
 
-책상 위 샤오미 미지아 램프 3대를 우분투 상단 바에서 한꺼번에, 또는 하나씩 조절하는 GNOME 확장입니다. 클라우드를 거치지 않고 램프와 직접 통신합니다.
+책상 위 샤오미 미지아 램프 3대와 직접 만든 모니터 하단 라이트를 우분투 상단 바에서 한꺼번에, 또는 하나씩 조절하는 GNOME 확장입니다. 클라우드를 거치지 않고 램프와 직접 통신합니다.
 
-GNOME top-bar control for Xiaomi Mijia lamps over local miIO, with presets, schedules and timers.
+GNOME top-bar control for Xiaomi Mijia lamps and a DIY ESP32-C3 light over the local network, with presets, schedules and timers.
 
 ![GNOME Shell 42](https://img.shields.io/badge/GNOME%20Shell-42-4A86CF?logo=gnome&logoColor=white)
 ![Ubuntu 22.04](https://img.shields.io/badge/Ubuntu-22.04-E95420?logo=ubuntu&logoColor=white)
@@ -14,22 +14,23 @@ GNOME top-bar control for Xiaomi Mijia lamps over local miIO, with presets, sche
 </p>
 <p align="center"><sub>왼쪽은 조명 화면, 오른쪽은 예약 화면입니다. 화면 구성은 미지아 앱의 조명 그룹 화면을 참고했습니다.</sub></p>
 
-<p align="center"><a href="#개요">개요</a> · <a href="#기능">기능</a> · <a href="#구조">구조</a> · <a href="#설치">설치</a> · <a href="#램프용-공유기">램프용 공유기</a> · <a href="#시행착오">시행착오</a> · <a href="#시험-결과">시험 결과</a></p>
+<p align="center"><a href="#개요">개요</a> · <a href="#기능">기능</a> · <a href="#구조">구조</a> · <a href="#설치">설치</a> · <a href="#하단-라이트">하단 라이트</a> · <a href="#램프용-공유기">램프용 공유기</a> · <a href="#시행착오">시행착오</a> · <a href="#시험-결과">시험 결과</a></p>
 
 ## 개요
 
-책상 양쪽 램프와 모니터 조명을 바꾸려면 매번 휴대폰을 꺼내 미지아 앱을 열어야 했습니다. 이 프로젝트는 그 일을 우분투 상단 바로 옮긴 것입니다.
+책상 양쪽 램프와 모니터 조명을 바꾸려면 매번 휴대폰을 꺼내 미지아 앱을 열어야 했고, 직접 만든 하단 라이트는 따로 웹페이지를 열어야 했습니다. 이 프로젝트는 네 개를 우분투 상단 바에 모은 것입니다.
 
 | 자리 | 제품 | 모델 | 색온도 |
 |---|---|---|---|
-| 가운데 | 미지아 모니터 조명 1S (MJGJD02YL) | yeelink.light.lamp22 | 2700~6500K |
+| 가운데 위 | 미지아 모니터 조명 1S (MJGJD02YL) | yeelink.light.lamp22 | 2700~6500K |
 | 왼쪽, 오른쪽 | 미지아 책상 램프 1S 중국 내수용 | yeelink.light.lamp28 | 2600~5100K |
+| 가운데 아래 | 직접 만든 모니터 하단 라이트 | ESP32-C3, HTTP | 2700~6500K로 환산 |
 
-위 세 대, 중국 서버 계정, 우분투 22.04(X11)에서만 확인했습니다. 다른 모델은 색온도 범위와 자리 지정을 고쳐야 합니다.
+위 네 개, 중국 서버 계정, 우분투 22.04(X11)에서만 확인했습니다. 다른 모델은 색온도 범위와 자리 지정을 고쳐야 합니다.
 
 ## 기능
 
-- 전체, 왼쪽, 가운데, 오른쪽 전원 스위치. 이름을 누르면 아래 슬라이더가 그 램프만 조절합니다.
+- 전체, 왼쪽, 가운데 위와 아래, 오른쪽 전원 스위치. 이름을 누르면 아래 슬라이더가 그 램프만 조절합니다.
 - 프리셋 저장. 램프마다 다른 켜짐, 밝기, 색온도를 한 번에 저장하고 불러옵니다.
 - 시각과 요일 예약, 서서히 어두워지는 끄기 타이머, 해 질 때부터 천천히 따뜻해지는 저녁 색온도
 - 화면을 잠그면 끄고, 풀면 켜져 있던 램프만 다시 켭니다.
@@ -45,8 +46,9 @@ flowchart LR
   AUTO["auto.py<br/>예약, 타이머, 저녁 색온도"] --> D
   LOCK["logind<br/>화면 잠금 신호"] --> D
   D <-->|miIO UDP 54321| L["왼쪽"]
-  D <-->|miIO UDP 54321| C["가운데"]
+  D <-->|miIO UDP 54321| C["모니터 조명"]
   D <-->|miIO UDP 54321| R["오른쪽"]
+  D <-->|HTTP| B["하단 라이트<br/>ESP32-C3"]
 ```
 
 램프는 UDP 54321에서 miIO 프로토콜로 응답합니다. hello 패킷으로 기기 번호와 시각을 받은 뒤, 토큰으로 만든 키로 JSON 명령을 암호화해 보냅니다.
@@ -63,6 +65,7 @@ flowchart LR
 |---|---|
 | `gnome-extension/` | 팝업과 단축키 |
 | `lampd.py` | 램프 통신 서비스 |
+| `bottom.py` | 하단 라이트 통신 |
 | `auto.py` | 예약, 타이머, 저녁 색온도. 조절할 값은 맨 위 TUNE |
 | `lamp.py` | miIO 구현과 명령줄 도구 |
 | `get_tokens.py` | QR 로그인으로 토큰 받기 |
@@ -76,6 +79,7 @@ flowchart LR
 ```bash
 git clone https://github.com/AkimaraYouki/mijia-lamps-gnome.git
 cd mijia-lamps-gnome
+git switch bottom-light
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python get_tokens.py     # 뜨는 QR을 미지아 앱으로 스캔
 .venv/bin/python lamp.py status    # 램프가 응답하는지 확인
@@ -102,6 +106,19 @@ gsettings reset org.gnome.settings-daemon.plugins.media-keys screen-brightness-d
 .venv/bin/python lamp.py bright 40 -d left
 .venv/bin/python lamp.py ct 4000 -d lamp22
 ```
+
+## 하단 라이트
+
+모니터 아래에 단 LED 라이트입니다. ESP32-C3가 따뜻한 LED와 차가운 LED 두 줄을 PWM으로 섞고, 웹 서버로 명령을 받습니다. `bottom.py`가 이 명령을 미지아 램프와 같은 모양으로 맞춰서 전체 제어, 프리셋, 예약에 함께 들어갑니다.
+
+| 요청 | 동작 |
+|---|---|
+| `GET /status` | `{"on": true, "brightness": 0.5, "temperature": 0.5}` |
+| `GET /set?brightness=0~100` | 밝기. 0보다 크면 켜집니다 |
+| `GET /set?temp=0~100` | 두 LED의 비율 |
+| `GET /toggle` | 켜기와 끄기 |
+
+`local.conf`의 `BOTTOM_MAC`에 라이트의 MAC 주소를 적으면 켜집니다. 색온도 값은 비율을 2700~6500K로 늘어놓은 것이고 실제로 잰 값은 아닙니다. LED 두 줄을 반대로 납땜해서 `SWAPPED = True`로 방향을 뒤집어 두었습니다.
 
 ## 램프용 공유기
 
@@ -135,6 +152,7 @@ hostapd, dnsmasq, iptables가 필요합니다. 램프에는 고정 IP를 주고 
 ```bash
 .venv/bin/python tests/test_auto.py      # 예약과 타이머. 가짜 시계라 조명은 바뀌지 않습니다
 .venv/bin/python tests/test_lamp.py      # 암호화와 재전송. 가상 램프
+.venv/bin/python tests/test_bottom.py    # 하단 라이트. 가상 서버
 .venv/bin/python tests/test_lampd.py     # 실제 램프. 끝나면 원래 상태로 되돌립니다
 .venv/bin/python tests/soak_test.py 30   # 실제 램프 읽기 반복
 ```
