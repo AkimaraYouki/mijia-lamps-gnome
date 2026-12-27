@@ -90,6 +90,7 @@ def discover(wait=1.5):
 
 def load(sel="all"):
     out = []
+    if not (HERE / "devices.json").exists(): sys.exit("devices.json 이 없습니다. 먼저 get_tokens.py 를 실행하세요")
     now = discover()
     for d in json.loads((HERE / "devices.json").read_text()):
         if not (d["model"] or "").startswith("yeelink.light."): continue
