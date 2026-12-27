@@ -1,0 +1,7 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.mijia-lamps" path="/org/gnome/shell/extensions/mijia-lamps/">
+    <key name="bright-up" type="as"><default>['XF86MonBrightnessUp']</default><summary>밝게</summary></key>
+    <key name="bright-down" type="as"><default>['XF86MonBrightnessDown']</default><summary>어둡게</summary></key>
+    <key name="toggle-all" type="as"><default>['&lt;Super&gt;&lt;Alt&gt;l']</default><summary>전체 켜기/끄기</summary></key>
+  </schema>
+</schemalist>

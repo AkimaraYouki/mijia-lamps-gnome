@@ -1,0 +1,47 @@
+.mijia-box { width: 400px; padding: 14px; border-radius: 24px; border: none;
+  background-color: #1a1408; background-gradient-direction: vertical; background-gradient-start: #d6a647; background-gradient-end: #0d0a04; }
+.mijia-title { font-size: 13pt; font-weight: bold; color: #1b1406; text-align: center; }
+.mijia-sub { font-size: 9.5pt; color: rgba(27,20,6,0.8); text-align: center; padding-bottom: 10px; }
+.mijia-row { spacing: 8px; }
+.mijia-cards { spacing: 10px; }
+.mijia-card { background-color: #222222; border-radius: 18px; padding: 14px 16px; spacing: 12px; }
+.mijia-tile { background-color: #222222; border-radius: 18px; padding: 12px 0 0 0; border: 2px solid transparent; }
+.mijia-tile.selected { border-color: #f6bf55; }
+.mijia-power { width: 46px; height: 46px; border-radius: 23px; background-color: #3a3a44; color: #b5b5bd; }
+.mijia-power:hover { background-color: #4a4a56; }
+.mijia-power.on { background-color: #ef7b4d; color: white; }
+.mijia-power.on:hover { background-color: #f68d62; }
+.mijia-power:insensitive, .mijia-power.offline { background-color: #2b2b2b; color: #555555; }
+.mijia-name { color: #dddddd; font-size: 10.5pt; padding: 8px 0 12px 0; border-radius: 0 0 16px 16px; }
+.mijia-name:hover { color: white; }
+.mijia-tile.selected .mijia-name { color: #f6bf55; font-weight: bold; }
+.mijia-label { color: #eeeeee; font-size: 11pt; }
+.mijia-value { color: #999999; font-size: 11pt; }
+.mijia-slider { height: 42px; -slider-handle-radius: 21px; }
+.mijia-preset { width: 46px; height: 46px; border-radius: 26px; background-color: #f6bf55; color: white; border: 3px solid #222222; }
+.mijia-preset:hover { background-color: #ffd27a; }
+.mijia-preset.active { border-color: #ffffff; }
+.mijia-preset-name { color: #aaaaaa; font-size: 9.5pt; padding-top: 5px; text-align: center; }
+.mijia-preset.delete { background-color: #b5452f; }
+.mijia-preset.delete:hover { background-color: #d2553b; }
+.mijia-grid { spacing: 12px; }
+.mijia-link { color: #f6bf55; font-size: 10.5pt; padding: 4px 8px; border-radius: 10px; }
+.mijia-link:hover { background-color: #3a3a3a; }
+.mijia-entry { background-color: #3a3a3a; color: white; border: 1px solid #555555; border-radius: 12px; padding: 7px 12px; font-size: 11pt; }
+.mijia-entry:focus { border-color: #f6bf55; }
+.mijia-ok { background-color: #f6bf55; color: #1b1406; font-weight: bold; font-size: 10.5pt; border-radius: 12px; padding: 0 16px; }
+.mijia-ok:hover { background-color: #ffd27a; }
+.mijia-toggle:hover { background-color: #2c2c2c; }
+.mijia-page { color: #1b1406; padding: 5px; border-radius: 14px; }
+.mijia-page:hover { background-color: rgba(27,20,6,0.18); }
+.mijia-chip { background-color: #3a3a3a; color: #dddddd; font-size: 10pt; border-radius: 12px; padding: 7px 0; }
+.mijia-chip:hover { background-color: #4a4a4a; }
+.mijia-chip.on { background-color: #f6bf55; color: #1b1406; font-weight: bold; }
+.mijia-chips { spacing: 8px; }
+.mijia-form { spacing: 10px; padding-bottom: 8px; }
+.mijia-save { padding: 9px 0; }
+.mijia-note { color: #999999; font-size: 9.5pt; }
+.mijia-error { color: #ff8f70; font-size: 9.5pt; }
+.mijia-time { color: #eeeeee; font-size: 14pt; }
+.mijia-scroll { max-height: 250px; }
+.mijia-scroll .mijia-grid { padding-right: 12px; }

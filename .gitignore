@@ -1,0 +1,10 @@
+# 토큰·비밀번호
+devices.json
+local.conf
+secrets.h
+qr.png
+*.log
+# 생성물
+.venv/
+__pycache__/
+gschemas.compiled
